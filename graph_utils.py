@@ -16,7 +16,7 @@ def iden_cross(d) -> Graph:
     return G
 
 
-def bfs(init: Any, get_children: Callable[[Any], Iterable[Any]], goal: Any):
+def dfs(init: Any, get_children: Callable[[Any], Iterable[Any]], goal: Any):
     """Breath First Search"""
     if init == goal:
         return ()
