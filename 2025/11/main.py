@@ -2,24 +2,10 @@
 import sys
 
 sys.path.append("../..")
-import json
-import operator as op
-import re
-from collections import Counter, defaultdict
-from copy import deepcopy
-from functools import cmp_to_key, lru_cache, partial, reduce
-from itertools import (accumulate, combinations, combinations_with_replacement,
-                       permutations, zip_longest)
+from collections import defaultdict
 from pathlib import Path
 from pprint import pprint
 
-from more_itertools import (bucket, chunked, distinct_combinations,
-                            distinct_permutations, distribute, locate, sliced,
-                            split_at, split_into, split_when, windowed)
-
-from algs import dijkstra, floyd_warshall
-from graph_utils import iden_cross
-from grid_utils import get_adjacent, get_from_grid, hgrow, vgrow, walk_from
 from util import timed
 
 # %% read files
@@ -78,25 +64,6 @@ if p.exists():
 
 teststart = parse_all_lines(test_lines, parse_line)
 start = parse_all_lines(input_lines, parse_line)
-# %%
-
-
-def dfs2(curr: str, nodes: dict, visited: set, goal: str):
-    if curr == goal:
-        print(len(visited))
-        if "fft" in visited and "dac" in visited:
-            print("good")
-            return 1
-        return 0
-
-    visited = visited.union([curr])
-    if any(child in visited for child in nodes[curr]):
-        raise AssertionError("LOOP")
-    return sum(dfs2(child, nodes, visited, goal) for child in nodes[curr])
-
-
-def part2(st):
-    return dfs2("svr", st, set(), "out")
 
 
 # %%
@@ -109,8 +76,40 @@ def get_reverse_nodes(nodes: dict):
 
 
 # %%
-nodes = start
-rev_nodes = get_reverse_nodes(start)
+def calculate_num_paths(start, children, goal):
+    num_paths = {start: 1}
+    parents = get_reverse_nodes(children)
+
+    def _calculate_num_paths(node):
+        ans = 0
+        if node in parents:
+            for parent in parents[node]:
+                if parent not in num_paths:
+                    _calculate_num_paths(parent)
+
+                ans += num_paths[parent]
+        num_paths[node] = ans
+
+    _calculate_num_paths(goal)
+
+    return num_paths[goal]
+
+
+def part2(st):
+    svr_fft = calculate_num_paths("svr", st, "fft")
+    svr_dac = calculate_num_paths("svr", st, "dac")
+    fft_dac = calculate_num_paths("fft", st, "dac")
+    dac_fft = calculate_num_paths("dac", st, "fft")
+    fft_out = calculate_num_paths("fft", st, "out")
+    dac_out = calculate_num_paths("dac", st, "out")
+
+    print(f"{svr_fft = }")
+    print(f"{svr_dac = }")
+    print(f"{fft_dac = }")
+    print(f"{dac_fft = }")
+    print(f"{fft_out = }")
+    print(f"{dac_out = }")
+
 
 # %%
-dfs("dac", rev_nodes, "svr")
+part2(teststart)
