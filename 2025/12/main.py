@@ -1,6 +1,6 @@
 # %% imports
 import sys
-from typing import Generator, Type
+from typing import Callable, Generator, Iterator, Type
 
 import numpy as np
 from tqdm import tqdm
@@ -144,54 +144,61 @@ def yield_samples_single_piece(grid_spec: GridSpec, num: int, grid_size: Coord) 
 
 
 # %%
+def checks(base: GridPiece, generators: list[GridSpec]) -> bool:
+    if not generators:
+        print("FOUND")
+        draw_grid(base)
+        return True
+
+    # print("generators left:")
+    # print(len(generators))
+
+    nxt, *others = generators
+
+    for grid in nxt:
+        new = base + grid
+        # print("current base:")
+        # draw_grid(base)
+        # print("adding grid:")
+        # draw_grid(grid)
+        # print("result:")
+        # draw_grid(new)
+        # input()
+        if new.max() == 1:
+            # print("going deeper")
+            ans = checks(new, others)
+            if ans:
+                return True
+
+    return False
 
 
 def check_board(grid_size: Coord, num_pieces: list[int], specs: list[PieceSpec]) -> bool:
     # get grid specs
     grid_specs = [extend_spec_to_grid(grid_size, spec) for spec in specs]
+    # for grid_spec in grid_specs:
+    #     print("SPEC")
+    #     for grid in grid_spec:
+    #         draw_grid(grid)
 
     for i, grid_spec in enumerate(grid_specs):
         print(f"piece {i} has a grid spec of size {len(grid_spec)}")
 
-    total_checks = 1
-    all_possible = []
-    for i, (grid_spec, num) in enumerate(zip(grid_specs, num_pieces)):
-        if num > 0:
-            all_for_grid = list(
-                yield_samples_single_piece(
-                    grid_spec,
-                    num,
-                    grid_size,
-                )
-            )
-            all_possible.append(all_for_grid)
-            total_checks *= len(all_for_grid)
-            print(f"{num} piece {i} with generated {len(all_for_grid)} fields")
-        else:
-            print(f"piece {i} is out")
+    generators: list[GridSpec] = []
+    for grid_spec, num in zip(grid_specs, num_pieces):
+        for _ in range(num):
+            # print("added generator for:")
+            # draw_grid(grid_spec[0])
+            g = grid_spec.copy()
+            generators.append(g)
 
-    for grids in tqdm(product(*all_possible), mininterval=5, total=total_checks):
-        base_grid = np.zeros(grid_size, dtype=int)
-        for g in grids:
-            base_grid += g
-            if base_grid.max() == 2:
-                break
-        else:
+    for grid in tqdm(generators[0], total=len(generators[0])):
+        ans = checks(grid, generators[1:])
+        if ans:
             return True
 
     return False
-
-
-# %%
-# generators = [
-#     yield_samples_single_piece(
-#         grid_spec,
-#         num,
-#         grid_size,
-#     )
-#     for grid_spec, num in zip(grid_specs, num_pieces)
-#     if num > 0
-# ]
+    return checks(np.zeros(grid_size, dtype=int), generators)
 
 
 # %%
@@ -202,13 +209,13 @@ def part1(st):
         print(f"piece {i} has {len(spec)} versions")
 
     ans = 0
-    for board in tqdm(boards):
+    for board in tqdm(boards[1:]):
         print(f"checking board {board}")
-        if check_board(board["size"], board["num_pieces"], all_specs):
-            print("========= Works! ===========")
+        if check_board(board["size"][::-1], board["num_pieces"], all_specs):
+            print("======================== Works! ========================")
             ans += 1
         else:
-            print("======== Doesn't work! =========")
+            print("======================== Doesn't work! ========================")
 
     return ans
 
