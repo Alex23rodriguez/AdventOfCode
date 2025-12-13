@@ -38,7 +38,7 @@ def parse_input(input):
     boards = boards.split("\n")[:-1]
 
     def parse_piece(piece):
-        return np.array([tuple(map(lambda c: int(c == "#"), row)) for row in piece])
+        return np.array([tuple(map(lambda c: c == "#", row)) for row in piece])
 
     def parse_board(board):
         size, *pieces = board.split()
@@ -88,12 +88,12 @@ def get_piece_spec(piece: Piece) -> PieceSpec:
 
         p = manip_piece(piece, r, True)
         spec_set.add(tuple(tuple(row) for row in p))
-    return [np.array(v, dtype=int) for v in spec_set]
+    return [np.array(v, dtype=bool) for v in spec_set]
 
 
 def get_piece_in_grid(grid_size: Coord, piece: Piece, pos: Coord) -> GridPiece:
     i0, j0 = pos
-    piece_grid = np.zeros([grid_size[0], grid_size[1]], dtype=int)
+    piece_grid = np.zeros([grid_size[0], grid_size[1]], dtype=bool)
     # print(grid_size)
 
     for i, row in enumerate(piece):
@@ -128,45 +128,46 @@ def extend_spec_to_grid(
 def draw_grid(grid: GridPiece):
     print()
     for row in grid:
-        print("".join(row.astype(str)).replace("0", ".").replace("1", "#"))
+        print("".join(row.astype(str)).replace("False", ".").replace("True", "#"))
 
 
 # %%
-def yield_samples_single_piece(grid_spec: GridSpec, num: int, grid_size: Coord) -> Generator[GridPiece, None, None]:
-    for combination in combinations(grid_spec, num):
-        base_grid = np.zeros(grid_size, dtype=int)
-        for p in combination:
-            base_grid += p
-            if base_grid.max() == 2:
-                break
-        else:
-            yield base_grid
+# def yield_samples_single_piece(grid_spec: GridSpec, num: int, grid_size: Coord) -> Generator[GridPiece, None, None]:
+#     for combination in combinations(grid_spec, num):
+#         base_grid = np.zeros(grid_size, dtype=bool)
+#         for p in combination:
+#             base_grid += p
+#             if base_grid.max() == 2:
+#                 break
+#         else:
+#             yield base_grid
 
 
 # %%
-def checks(base: GridPiece, generators: list[GridSpec]) -> bool:
-    if not generators:
+def checks(base: GridPiece, all_grids: list[GridSpec]) -> bool:
+    if not all_grids:
         print("FOUND")
         draw_grid(base)
         return True
 
     # print("generators left:")
-    # print(len(generators))
+    # print(len(all_grids))
 
-    nxt, *others = generators
+    nxt, *others = all_grids
 
     for grid in nxt:
-        new = base + grid
+        overlap = base & grid
         # print("current base:")
         # draw_grid(base)
         # print("adding grid:")
         # draw_grid(grid)
-        # print("result:")
-        # draw_grid(new)
+        # print("overlap:")
+        # draw_grid(overlap)
         # input()
-        if new.max() == 1:
+
+        if not overlap.any():
             # print("going deeper")
-            ans = checks(new, others)
+            ans = checks(base | grid, others)
             if ans:
                 return True
 
@@ -176,29 +177,27 @@ def checks(base: GridPiece, generators: list[GridSpec]) -> bool:
 def check_board(grid_size: Coord, num_pieces: list[int], specs: list[PieceSpec]) -> bool:
     # get grid specs
     grid_specs = [extend_spec_to_grid(grid_size, spec) for spec in specs]
-    # for grid_spec in grid_specs:
-    #     print("SPEC")
-    #     for grid in grid_spec:
-    #         draw_grid(grid)
 
     for i, grid_spec in enumerate(grid_specs):
         print(f"piece {i} has a grid spec of size {len(grid_spec)}")
+        # for g in grid_spec:
+        # draw_grid(g)
 
-    generators: list[GridSpec] = []
+    all_grids: list[GridSpec] = []
     for grid_spec, num in zip(grid_specs, num_pieces):
         for _ in range(num):
             # print("added generator for:")
             # draw_grid(grid_spec[0])
             g = grid_spec.copy()
-            generators.append(g)
+            all_grids.append(g)
 
-    for grid in tqdm(generators[0], total=len(generators[0])):
-        ans = checks(grid, generators[1:])
-        if ans:
-            return True
-
-    return False
-    return checks(np.zeros(grid_size, dtype=int), generators)
+    # for grid in tqdm(generators[0], total=len(generators[0])):
+    #     ans = checks(grid, generators[1:])
+    #     if ans:
+    #         return True
+    #
+    # return False
+    return checks(np.zeros(grid_size, dtype=bool), all_grids)
 
 
 # %%
@@ -209,9 +208,10 @@ def part1(st):
         print(f"piece {i} has {len(spec)} versions")
 
     ans = 0
-    for board in tqdm(boards[1:]):
+    for board in tqdm(boards):
         print(f"checking board {board}")
-        if check_board(board["size"][::-1], board["num_pieces"], all_specs):
+        y, x = board["size"]
+        if check_board((x, y), board["num_pieces"], all_specs):
             print("======================== Works! ========================")
             ans += 1
         else:
@@ -232,57 +232,28 @@ for i, spec in enumerate(all_specs):
     print(f"piece {i} has {len(spec)} versions")
 
 # %%
-piece = all_specs[2][1]
-draw_grid(piece)
+for p in all_specs[0]:
+    draw_grid(p)
+# %%
+boards
 
 # %%
-grid_size = (6, 6)
-everything = [extend_spec_to_grid(grid_size, spec) for spec in all_specs]
+
+# ans = 0
+# for board in tqdm(boards):
+#     print(f"checking board {board}")
+#     y, x = board["size"]
+#     if check_board((x, y), board["num_pieces"], all_specs):
+#         print("======================== Works! ========================")
+#         ans += 1
+#     else:
+#         print("======================== Doesn't work! ========================")
 
 # %%
-len(everything)
+board = boards[0]
 
-# %%
-for i, spec_in_grid in enumerate(everything):
-    print(f"piece {i} has a grid spec of size {len(spec_in_grid)}")
-    # for grid in spec_in_grid:
-    # draw_grid(grid)
-# %%
-len(everything[2])
-
-# %%
-for g in yield_samples_single_piece(everything[2], 2, grid_size):
-    draw_grid(g)
-    input()
-
-
-# %%
-# %% PART 2
-# %%
-
-# %%
-num_pieces = [0, 0, 2, 0, 1, 1]
-generators = [
-    yield_samples_single_piece(
-        grid_spec,
-        num,
-        grid_size,
-    )
-    for grid_spec, num in zip(everything, num_pieces)
-    if num > 0
-]
-print(len(generators))
-
-# %%
-for grids in product(*generators):
-    base_grid = np.zeros(grid_size, dtype=int)
-    for g in grids:
-        base_grid += g
-        if base_grid.max() == 2:
-            print("bad")
-            break
-    else:
-        assert False, "FOUND SOMETHING"
-
-# %%
-draw_grid(base_grid)
+y, x = board["size"]
+if check_board((x, y), board["num_pieces"], all_specs):
+    print("======================== Works! ========================")
+else:
+    print("======================== Doesn't work! ========================")
