@@ -1,4 +1,5 @@
 # %% imports
+import pickle
 import sys
 from typing import Callable, Generator, Iterator, Type
 
@@ -132,49 +133,78 @@ def draw_grid(grid: GridPiece):
 
 
 # %%
-# def yield_samples_single_piece(grid_spec: GridSpec, num: int, grid_size: Coord) -> Generator[GridPiece, None, None]:
-#     for combination in combinations(grid_spec, num):
-#         base_grid = np.zeros(grid_size, dtype=bool)
-#         for p in combination:
-#             base_grid += p
-#             if base_grid.max() == 2:
-#                 break
-#         else:
-#             yield base_grid
+def reduce_available(
+    grid_specs: list[GridSpec],
+    curr_piece_index: int,
+    new_base: GridPiece,
+    previous_available: list[list[int]],
+):
+    new_available_positions = []
+    for i, prev_av in enumerate(previous_available):
+        if i < curr_piece_index:
+            new_available_positions.append([])
+        else:
+            new_available_positions.append([ind for ind in prev_av if not (grid_specs[i][ind] & new_base).any()])
+    return new_available_positions
 
 
 # %%
-def checks(base: GridPiece, all_grids: list[GridSpec]) -> bool:
-    if not all_grids:
-        print("FOUND")
-        draw_grid(base)
-        return True
 
-    # print("generators left:")
-    # print(len(all_grids))
 
-    nxt, *others = all_grids
+def checks(
+    grid_specs: list[GridSpec],
+    curr_piece_index: int,
+    base: GridPiece,
+    pieces_left: list[int],
+    available_positions: list[list[int]],
+):
+    while pieces_left[curr_piece_index] == 0:
+        curr_piece_index += 1
+        if curr_piece_index == len(pieces_left):
+            print("FOUND")
+            draw_grid(base)
+            return base
 
-    for grid in nxt:
+    nxt_pieces = list(pieces_left)
+    nxt_pieces[curr_piece_index] -= 1
+
+    for available in available_positions[curr_piece_index]:
+        grid = grid_specs[curr_piece_index][available]
+
         overlap = base & grid
-        # print("current base:")
+        # print("base")
         # draw_grid(base)
-        # print("adding grid:")
+        # print("grid")
         # draw_grid(grid)
-        # print("overlap:")
+        # print("overlap")
         # draw_grid(overlap)
         # input()
 
         if not overlap.any():
+            new = base | grid
+            new_available_positions = reduce_available(grid_specs, curr_piece_index, new, available_positions)
+            # if not any(new_available_positions):
+            # print("skipping because no available")
+            # continue
             # print("going deeper")
-            ans = checks(base | grid, others)
-            if ans:
-                return True
+            # print("new available")
+            # print(new_available_positions)
 
-    return False
+            ans = checks(
+                grid_specs,
+                curr_piece_index,
+                new,
+                nxt_pieces,
+                new_available_positions,
+            )
+            if ans is not None:
+                return ans
 
 
-def check_board(grid_size: Coord, num_pieces: list[int], specs: list[PieceSpec]) -> bool:
+# %%
+
+
+def check_board(grid_size: Coord, num_pieces: list[int], specs: list[PieceSpec]):
     # get grid specs
     grid_specs = [extend_spec_to_grid(grid_size, spec) for spec in specs]
 
@@ -183,21 +213,20 @@ def check_board(grid_size: Coord, num_pieces: list[int], specs: list[PieceSpec])
         # for g in grid_spec:
         # draw_grid(g)
 
-    all_grids: list[GridSpec] = []
-    for grid_spec, num in zip(grid_specs, num_pieces):
-        for _ in range(num):
-            # print("added generator for:")
-            # draw_grid(grid_spec[0])
-            g = grid_spec.copy()
-            all_grids.append(g)
+    available_positions = []
+    for n, spec in zip(num_pieces, grid_specs):
+        if n:
+            available_positions.append(list(range(len(spec))))
+        else:
+            available_positions.append([])
 
-    # for grid in tqdm(generators[0], total=len(generators[0])):
-    #     ans = checks(grid, generators[1:])
-    #     if ans:
-    #         return True
-    #
-    # return False
-    return checks(np.zeros(grid_size, dtype=bool), all_grids)
+    return checks(
+        grid_specs,
+        0,
+        np.zeros(grid_size, dtype=bool),
+        num_pieces,
+        available_positions,
+    )
 
 
 # %%
@@ -207,53 +236,35 @@ def part1(st):
     for i, spec in enumerate(all_specs):
         print(f"piece {i} has {len(spec)} versions")
 
-    ans = 0
+    ans = []
     for board in tqdm(boards):
         print(f"checking board {board}")
         y, x = board["size"]
-        if check_board((x, y), board["num_pieces"], all_specs):
+
+        t = check_board((x, y), board["num_pieces"], all_specs)
+        ans.append(t)
+        if t is not None:
             print("======================== Works! ========================")
-            ans += 1
         else:
             print("======================== Doesn't work! ========================")
+
+        with open("output.p", "wb") as f:
+            pickle.dump(ans, f)
 
     return ans
 
 
-part1(teststart)
+with timed():
+    ans = part1(start)
+
 
 # %%
-st = teststart
+with open("output.p", "rb") as f:
+    ans2 = pickle.load(f)
 
-# %%
-base_pieces, boards = st
-all_specs = [get_piece_spec(piece) for piece in base_pieces]
-for i, spec in enumerate(all_specs):
-    print(f"piece {i} has {len(spec)} versions")
-
-# %%
-for p in all_specs[0]:
-    draw_grid(p)
-# %%
-boards
-
-# %%
-
-# ans = 0
-# for board in tqdm(boards):
-#     print(f"checking board {board}")
-#     y, x = board["size"]
-#     if check_board((x, y), board["num_pieces"], all_specs):
-#         print("======================== Works! ========================")
-#         ans += 1
-#     else:
-#         print("======================== Doesn't work! ========================")
-
-# %%
-board = boards[0]
-
-y, x = board["size"]
-if check_board((x, y), board["num_pieces"], all_specs):
-    print("======================== Works! ========================")
-else:
-    print("======================== Doesn't work! ========================")
+for i, b in enumerate(ans2):
+    print(i)
+    if b is not None:
+        draw_grid(b)
+    else:
+        print("not possible")
