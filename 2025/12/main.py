@@ -229,6 +229,42 @@ def check_board(grid_size: Coord, num_pieces: list[int], specs: list[PieceSpec])
     )
 
 
+import contextlib
+# %%
+import multiprocessing
+import time
+from contextlib import contextmanager
+
+
+@contextmanager
+def time_limit(minutes: float):
+    timeout = minutes * 60
+
+    def runner(fn, q):
+        try:
+            fn()
+            q.put(None)
+        except Exception as e:
+            q.put(e)
+
+    def run_block(block):
+        q = multiprocessing.Queue()
+        p = multiprocessing.Process(target=runner, args=(block, q))
+        p.start()
+        p.join(timeout)
+
+        if p.is_alive():
+            p.terminate()
+            p.join()
+            raise TimeoutError(f"Time limit of {minutes} minutes exceeded")
+
+        result = q.get()
+        if result:
+            raise result
+
+    yield lambda block: run_block(block)
+
+
 # %%
 def part1(st):
     base_pieces, boards = st
@@ -241,12 +277,17 @@ def part1(st):
         print(f"checking board {board}")
         y, x = board["size"]
 
-        t = check_board((x, y), board["num_pieces"], all_specs)
-        ans.append(t)
-        if t is not None:
-            print("======================== Works! ========================")
-        else:
-            print("======================== Doesn't work! ========================")
+        try:
+            with time_limit(1) as run:
+                t = check_board((x, y), board["num_pieces"], all_specs)
+                ans.append(t)
+                if t is not None:
+                    print("======================== Works! ========================")
+                else:
+                    print("======================== Doesn't work! ========================")
+        except TimeoutError:
+            print("Did not finish")
+            ans.append("Did not finish")
 
         with open("output.p", "wb") as f:
             pickle.dump(ans, f)
@@ -266,5 +307,9 @@ for i, b in enumerate(ans2):
     print(i)
     if b is not None:
         draw_grid(b)
+
+    elif isinstance(b, str):
+        print("did not finish")
+
     else:
         print("not possible")

@@ -20,6 +20,8 @@ markdownify = "^0.14.1"
 more-itertools = "^10.5.0"
 numpy = "^2.2.0"
 python-dotenv = "^1.2.1"
+tqdm = "^4.67.1"
+sympy = "^1.14.0"
 
 
 [tool.poetry.group.dev.dependencies]

@@ -136,6 +136,7 @@ def vgrow(
         ir += 1
     return (il, j), (ir, j)
 
+
 def grow(
     grid: list,
     coord: tuple[int, int],
@@ -163,9 +164,6 @@ def grow(
     return area
 
 
-
-
-
 def get_from_grid(grid: list, criteria: Callable[[Any], bool]):
     """retrieve all (coord, val) pairs that fulfill a certain criteria"""
     for i, line in enumerate(grid):
@@ -179,6 +177,7 @@ def walk_from(
     coord: tuple[int, int],
     dir: tuple[int, int],
     start=False,
+    end=False,
     hwrap=False,
     vwrap=False,
     limit=-1,
@@ -198,6 +197,7 @@ def walk_from(
         coord: the initial coordenate
         dir: a delta vector, or direction to walk in
         start: whether to also include the given coord. default False
+        end: whether to also include the first coord that doesn't fulfill the criteria. default False
         hwrap: whether to wrap around the edge of the grid horizontally. default False
         vwrap: whether to wrap around the edge of the grid vertically. default False
         criteria: a filter function that the values must satisfy. defaults to all values accepted
@@ -208,7 +208,7 @@ def walk_from(
     assert 0 <= i < len_i, f"{i=} coord outside of range"
     assert 0 <= j < len_j, f"{j=} coord outside of range"
 
-    if start and limit != 0 and criteria(grid[i][j]):
+    if start and limit != 0:
         yield (i, j), grid[i][j]
         limit -= 1
 
@@ -233,4 +233,6 @@ def walk_from(
             yield (i, j), grid[i][j]
             limit -= 1
         else:
+            if end:
+                yield (i, j), grid[i][j]
             return
