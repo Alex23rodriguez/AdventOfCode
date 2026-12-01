@@ -1,32 +1,40 @@
+[project]
+name = "aoc"
+version = "0.1.0"
+description = ""
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.12,<4"
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "requests>=2.32.3,<3",
+    "markdownify>=0.14.1,<0.15",
+    "more-itertools>=10.5.0,<11",
+    "numpy>=2.2.0,<3",
+    "python-dotenv>=1.2.1,<2",
+    "tqdm>=4.67.1,<5",
+    "sympy>=1.14.0,<2",
+]
+
 [tool.black]
 line-length = 120
+
+[dependency-groups]
+dev = ["debugpy>=1.8.9,<2"]
 
 [tool.ruff]
 line-length = 140
 ignore = ["E402"]
 
-[tool.poetry]
-name = "aoc"
-version = "0.1.0"
-description = ""
-authors = ["Your Name <you@example.com>"]
-readme = "README.md"
-package-mode = false
-
-[tool.poetry.dependencies]
-python = "^3.12"
-requests = "^2.32.3"
-markdownify = "^0.14.1"
-more-itertools = "^10.5.0"
-numpy = "^2.2.0"
-python-dotenv = "^1.2.1"
-tqdm = "^4.67.1"
-sympy = "^1.14.0"
-
-
-[tool.poetry.group.dev.dependencies]
-debugpy = "^1.8.9"
+[tool.uv]
+package = false
+default-groups = "all"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
