@@ -42,23 +42,18 @@ print(f"read {len(input_lines)} lines")
 
 # %% parse input
 def parse_input(input: list[str]):
-    def parse_line(l):
-        pass
-
-    lines = [parse_line(l) for l in input]
-    return lines
+    return input
 
 
-teststart = parse_input(test_lines)
-start = parse_input(input_lines)
+TEST_INPUT = parse_input(test_lines)
+MAIN_INPUT = parse_input(input_lines)
 
-# %% main
+# %%
+start = TEST_INPUT
+print(start)
 
+# %%
 
 # %%
 # %% PART 2
 # %%
-p = Path("test2.txt")
-if p.exists():
-    test_txt = p.read_text()
-    test_lines = test_txt.splitlines()
