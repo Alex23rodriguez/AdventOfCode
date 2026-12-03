@@ -122,18 +122,22 @@ start = MAIN_INPUT
 
 # %%
 trees = {a for a, _ in get_from_grid(start, lambda x: x == "#")}
+print("trees", len(trees))
+
 # %%
+sorted_trees = list(sorted(trees))
+
 total = 0
-for a, b, c, d in tqdm(combinations(trees, 4), total=comb(len(trees), 4)):
-    a, b, c, d = sorted([a, b, c, d])
+for (i1, j1), (i2, j2) in combinations(sorted_trees, 2):
+    # i2 is always >= i1
 
-    if dist(a, b) != dist(a, c):
-        continue
+    # print((i1, j1), (i2, j2))
 
-    di, dj = b[0] - a[0], b[1] - a[1]
+    di = i2 - i1
+    dj = j2 - j1
+    # print(di, dj)
 
-    if (d[0] - c[0] == di) and (d[1] - c[1] == dj):
-        di, dj = c[0] - a[0], c[1] - a[1]
-        if (d[0] - b[0] == di) and (d[1] - b[1] == dj):
-            total += 1
-print(total)
+    if ((i1 + dj, j1 - di)) in trees and (i2 + dj, j2 - di) in trees:
+        total += 1
+
+print(total // 2)
