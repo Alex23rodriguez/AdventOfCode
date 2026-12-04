@@ -2,37 +2,10 @@
 import sys
 
 sys.path.append("../..")
-import json
-import operator as op
-import re
-from collections import Counter, defaultdict
-from copy import deepcopy
-from functools import cmp_to_key, lru_cache, partial, reduce
-from itertools import accumulate, combinations, combinations_with_replacement, permutations, zip_longest
-from math import dist, comb
+from itertools import combinations
 from pathlib import Path
-from pprint import pprint
 
-from more_itertools import (
-    bucket,
-    chunked,
-    distinct_combinations,
-    distinct_permutations,
-    distribute,
-    locate,
-    sliced,
-    split_at,
-    split_into,
-    split_when,
-    windowed,
-)
-
-from tqdm import tqdm
-
-from algs import dijkstra, floyd_warshall
-from graph_utils import iden_cross
-from grid_utils import get_adjacent, get_from_grid, hgrow, vgrow, walk_from
-from util import timed
+from grid_utils import get_from_grid
 
 # %% read files
 test_txt = Path("test.txt").read_text()
@@ -72,7 +45,7 @@ TEST30 = """#####
 # %%
 start = MAIN_INPUT
 
-print(start)
+# print(start)
 
 # %%
 n = len(start[0])
@@ -125,7 +98,7 @@ trees = {a for a, _ in get_from_grid(start, lambda x: x == "#")}
 print("trees", len(trees))
 
 # %%
-sorted_trees = list(sorted(trees))
+sorted_trees = sorted(trees)
 
 total = 0
 for (i1, j1), (i2, j2) in combinations(sorted_trees, 2):
