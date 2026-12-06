@@ -28,7 +28,7 @@ from more_itertools import (
 
 from algs import dijkstra, floyd_warshall
 from graph_utils import iden_cross
-from grid_utils import get_adjacent, get_from_grid, hgrow, vgrow, walk_from
+from grid_utils import get_adjacent, get_from_grid, hgrow, vgrow, walk_from, transpose, print_grid, rotate_clockwise
 from util import timed
 
 # %% read files

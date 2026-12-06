@@ -236,3 +236,36 @@ def walk_from(
             if end:
                 yield (i, j), grid[i][j]
             return
+
+
+# manip
+def rotate_clockwise(grid: list[list], qturns=1):
+    if qturns % 4 == 0:
+        return grid
+
+    ans = []
+    for _ in range(len(grid[0])):
+        ans.append([])
+
+    for row in reversed(grid):
+        for i, e in enumerate(row):
+            ans[i].append(e)
+
+    return rotate_clockwise(ans, qturns - 1)
+
+
+def transpose(grid: list[list]):
+    # list(zip(*grid)) is prettier, but returns list of tuples
+    return [list(r) for r in zip(*grid)]
+
+
+# misc
+def print_grid(grid, padding=1):
+    max_size = 0
+    str_grid = [[str(e) for e in row] for row in grid]
+
+    for row in str_grid:
+        max_size = max(max_size, *map(len, row))
+
+    for row in str_grid:
+        print((" " * padding).join([e.rjust(max_size) for e in row]))
