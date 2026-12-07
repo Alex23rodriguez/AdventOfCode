@@ -101,3 +101,33 @@ def find_locations(locations: dict[str, dict]):
 known = find_locations(locations=start)
 # pprint(known)
 print(known["SHOVEL"])
+
+# %%
+# %% PART 2
+# %%
+mini = min(k[0] for k in known.values())
+minj = min(k[1] for k in known.values())
+
+maxi = max(k[0] for k in known.values())
+maxj = max(k[1] for k in known.values())
+
+print((mini, minj), (maxi, maxj))
+
+# %%
+known2 = {k: (i - mini, j - minj) for k, (i, j) in known.items()}
+pprint(known2)
+
+# %%
+grid = []
+h = maxi - mini + 1
+w = maxj - minj + 1
+for _ in range(h):
+    grid.append([1] * w)
+
+for i, j in known2.values():
+    grid[i][j] = 0
+
+# %%
+with open("tmp.pbm", "w") as f:
+    f.write(f"P1\n{w} {h}\n")
+    f.write(s)
