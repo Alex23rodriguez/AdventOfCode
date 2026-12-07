@@ -260,12 +260,15 @@ def transpose(grid: list[list]):
 
 
 # misc
-def print_grid(grid, padding=1):
+def print_grid(grid, padding=1, prnt=True):
     max_size = 0
     str_grid = [[str(e) for e in row] for row in grid]
 
     for row in str_grid:
         max_size = max(max_size, *map(len, row))
 
-    for row in str_grid:
-        print((" " * padding).join([e.rjust(max_size) for e in row]))
+    if prnt:
+        for row in str_grid:
+            print((" " * padding).join([e.rjust(max_size) for e in row]))
+    else:
+        return "\n".join([(" " * padding).join([e.rjust(max_size) for e in row]) for row in str_grid])
