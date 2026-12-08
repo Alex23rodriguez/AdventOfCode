@@ -78,3 +78,56 @@ print(ans)
 # %%
 # %% PART 2
 # %%
+pos = defaultdict(list)
+for i, c in enumerate(seed):
+    pos[c].append(i)
+pprint(pos)
+print(pos["a"])
+
+# %%
+# diff = defaultdict(list)
+# for k, v in pos.items():
+#     for x, y in windowed(v, 2):
+#         diff[k].append(y - x)
+# pprint(diff)
+
+# %%
+first += 100_000_000_000_000
+
+# %%
+# print(find_password(seed, first, length))
+
+
+# %%
+# follow first letter
+def follow_letter(init_pos, length, max_length):
+    order = 10
+    pos = deque([init_pos])
+    window = [0, 1]
+    while pos[-1] < max_length:
+        if pos[-1] > order:
+            order *= 10
+            print(f"{pos[-1]:_}")
+        while pos[0] < window[0]:
+            pos.popleft()
+
+        extend = []
+        for p in pos:
+            if p < window[1]:
+                extend.append((window[1] - p - 1) + length)
+            else:
+                break
+        pos.extend(sorted(extend))
+
+        window[0] += 1
+        window[1] = window[0] * 2 + 1
+
+        length += window[0]
+
+    return pos
+
+
+# %%
+with timed():
+    print(seed, f"{first:_}", length)
+    pos = follow_letter(0, len(seed), first + length)
