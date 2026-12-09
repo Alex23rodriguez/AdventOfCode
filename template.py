@@ -32,12 +32,15 @@ from grid_utils import get_adjacent, get_from_grid, hgrow, vgrow, walk_from, tra
 from util import timed
 
 # %% read files
-test_txt = Path("test.txt").read_text()
-test_lines = test_txt.splitlines()
-print(f"read {len(test_lines)} test lines")
-input_txt = Path("input.txt").read_text()
-input_lines = input_txt.splitlines()
-print(f"read {len(input_lines)} lines")
+n = 1
+raw_tests = []
+while (path := Path(f"test{n}.txt")).exists():
+    raw_tests.append(path.read_text().splitlines())
+    print(f"read {len(raw_tests[-1])} test lines")
+    n += 1
+
+raw_input = Path("input.txt").read_text().splitlines()
+print(f"read {len(raw_input)} lines")
 
 
 # %% parse input
@@ -45,14 +48,14 @@ def parse_input(input: list[str]):
     return input
 
 
-TEST_INPUT = parse_input(test_lines)
-MAIN_INPUT = parse_input(input_lines)
+TEST_INPUTS = [parse_input(lines) for lines in raw_tests]
+MAIN_INPUT = parse_input(raw_input)
 
 # %%
-start = TEST_INPUT
-print(start)
+input = TEST_INPUTS[0]
 
 # %%
+print(input)
 
 # %%
 # %% PART 2

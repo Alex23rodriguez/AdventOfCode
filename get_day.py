@@ -40,14 +40,20 @@ if __name__ == "__main__":
     (p / "problem.md").write_text(md(r.text))
 
     soup = BeautifulSoup(r.text, "html.parser")
+    test_n = 1
     for c in soup.find_all("code"):
         if len(c.text.split("\n")) == 1:
             continue
+        print()
         print(c.text)
-        ans = input("is this the test input? ")
+        ans = input("is this test input? ")
         if ans == "y":
-            (p / "test.txt").write_text(c.text)
-            break
+            (p / f"test{test_n}.txt").write_text(c.text)
+            if input("more tests? ") == "y":
+                test_n += 1
+            else:
+                break
+
     (p / "main.py").write_text(Path("template.py").read_text())
 
     if r2:
